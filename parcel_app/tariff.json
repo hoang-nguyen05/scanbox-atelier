@@ -1,0 +1,30 @@
+{
+  "name": "Bảng giá GIẢ ĐỊNH (minh hoạ)",
+  "divisor": 6000.0,
+  "bands": [
+    [
+      0.5,
+      22000
+    ],
+    [
+      1.0,
+      27000
+    ],
+    [
+      2.0,
+      35000
+    ],
+    [
+      3.0,
+      42000
+    ],
+    [
+      5.0,
+      55000
+    ]
+  ],
+  "extra_per_kg": 5000.0,
+  "oversize_cm": 100.0,
+  "oversize_pct": 20.0,
+  "default_height_cm": 10.0
+}

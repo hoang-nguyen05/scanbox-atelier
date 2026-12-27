@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#F6F3EC"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#DDD6C7" stroke-width="8"/>
+  <!-- Isometric parcel in ScanBox Atelier colors -->
+  <polygon points="256,112 392,188 256,264 120,188" fill="#FFFEFB" stroke="#1B1A17" stroke-width="14" stroke-linejoin="round"/>
+  <polygon points="120,188 256,264 256,404 120,328" fill="#ECE7DC" stroke="#1B1A17" stroke-width="14" stroke-linejoin="round"/>
+  <polygon points="392,188 256,264 256,404 392,328" fill="#DFD8C8" stroke="#1B1A17" stroke-width="14" stroke-linejoin="round"/>
+  <line x1="188" y1="150" x2="324" y2="226" stroke="#285943" stroke-width="10" stroke-dasharray="14 10" stroke-linecap="round"/>
+  <circle cx="256" cy="264" r="18" fill="#C2412D"/>
+</svg>

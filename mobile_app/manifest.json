@@ -1,0 +1,19 @@
+{
+  "name": "ScanBox Pocket — Đo bưu kiện",
+  "short_name": "ScanBox",
+  "description": "Đo kích thước bưu kiện nhanh bằng camera điện thoại, đồng bộ trực tiếp với ScanBox Atelier.",
+  "start_url": "/mobile",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

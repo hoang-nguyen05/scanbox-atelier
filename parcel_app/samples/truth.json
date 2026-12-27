@@ -1,0 +1,30 @@
+{
+ "synthetic_1_aruco.jpg": {
+  "dai": 30,
+  "rong": 20,
+  "aruco_cm": 8.0
+ },
+ "synthetic_2_aruco.jpg": {
+  "dai": 45,
+  "rong": 25,
+  "aruco_cm": 8.0
+ },
+ "synthetic_3_aruco.jpg": {
+  "dai": 25,
+  "rong": 25,
+  "aruco_cm": 8.0
+ },
+ "synthetic_4_a4.jpg": {
+  "dai": 35,
+  "rong": 18
+ },
+ "synthetic_5_a4.jpg": {
+  "dai": 40,
+  "rong": 30
+ },
+ "synthetic_6_aruco.jpg": {
+  "dai": 20,
+  "rong": 12,
+  "aruco_cm": 8.0
+ }
+}

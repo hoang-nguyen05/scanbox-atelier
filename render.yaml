@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: scanbox-atelier
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: SCANBOX_PIN
+        value: "2468"
+      - key: SCANBOX_PREFER_ONNX
+        value: "1"
+      - key: SCANBOX_LAZY_MODEL
+        value: "1"
+      - key: SCANBOX_LOW_MEM
+        value: "1"

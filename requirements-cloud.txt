@@ -1,0 +1,8 @@
+opencv-contrib-python-headless>=4.8
+numpy
+pandas
+openpyxl
+pillow
+altair
+streamlit>=1.50
+onnxruntime

@@ -1,0 +1,8 @@
+﻿opencv-contrib-python>=4.8
+numpy
+pandas
+openpyxl
+streamlit>=1.50
+onnxruntime
+# YOLOv8-seg (models/best.pt). GPU: cài torch bản CUDA trước, ví dụ --index-url https://download.pytorch.org/whl/cu126
+ultralytics

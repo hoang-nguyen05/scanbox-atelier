@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ScanBox">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>ScanBox Pocket — Đo bưu kiện</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #F6F3EC;
+    --surface: #ECE7DC;
+    --card: #FFFEFB;
+    --border: #DDD6C7;
+    --border-strong: #C7BEAD;
+    --ink: #1B1A17;
+    --muted: #6B665D;
+    --accent: #C2412D;
+    --accent-hover: #A53523;
+    --pine: #285943;
+    --pine-bg: #EAF2ED;
+    --amber: #B4691E;
+    --amber-bg: #FBF3E6;
+    --danger-bg: #FCEEEB;
+    --serif: 'Newsreader', Georgia, serif;
+    --sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  body {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 14px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  [hidden] { display: none !important; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 23px;
+    font-weight: 600;
+    margin: 1px 0 0;
+    line-height: 1.1;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .status-pill.ok {
+    border-color: #BDD5C8;
+    background: var(--pine-bg);
+    color: var(--pine);
+  }
+  .status-pill.lock {
+    border-color: #E7CCA6;
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  /* Cards & Hairlines */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .section-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* PIN banner */
+  .pin-card {
+    border-color: var(--accent);
+    background: #FFFDFB;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .input, select {
+    width: 100%;
+    padding: 10px 11px;
+    font-size: 15px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    outline: none;
+  }
+  .input:focus, select:focus { border-color: var(--ink); }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .btn:active { background: var(--surface); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFEFB;
+  }
+  .btn-primary:active { background: var(--accent-hover); }
+  .btn-sm {
+    padding: 8px 11px;
+    font-size: 13px;
+    font-weight: 500;
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-ghost {
+    border-color: var(--border);
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  .btn-danger {
+    border-color: #E7BEB7;
+    background: var(--danger-bg);
+    color: var(--accent);
+  }
+  .file-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .file-btn input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .busy .btn, .busy .file-btn { opacity: 0.55; pointer-events: none; }
+
+  /* 3 Preset Strip */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .preset-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 9px 6px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .preset-btn .pt {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .preset-btn .ps {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .preset-btn.active {
+    border-color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    background: #FFFDFB;
+  }
+
+  /* Inline quick height input when table/A4 preset active */
+  .quick-h-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 13.5px;
+  }
+  .quick-h-row input {
+    width: 108px;
+    text-align: right;
+    font-family: var(--mono);
+  }
+
+  /* Spirit Level (Thước thủy chuẩn điện tử) */
+  .level-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+  }
+  .level-dial {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--canvas);
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+  .level-dial::before, .level-dial::after {
+    content: "";
+    position: absolute;
+    background: var(--border);
+  }
+  .level-dial::before { left: 50%; top: 6px; bottom: 6px; width: 1px; transform: translateX(-0.5px); }
+  .level-dial::after { top: 50%; left: 6px; right: 6px; height: 1px; transform: translateY(-0.5px); }
+  .level-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.2px solid var(--border-strong);
+    transform: translate(-50%, -50%);
+  }
+  .level-bubble {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--amber);
+    transform: translate(-50%, -50%);
+    transition: background 0.15s;
+  }
+  .level-dial.aligned { border-color: var(--pine); background: var(--pine-bg); }
+  .level-dial.aligned .level-ring { border-color: var(--pine); }
+  .level-dial.aligned .level-bubble { background: var(--pine); }
+  .level-info { flex: 1; min-width: 0; }
+  .level-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .level-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .level-deg {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Capture stack */
+  .capture-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+  .capture-main {
+    padding: 16px 18px;
+    font-size: 16px;
+  }
+  .scan-status {
+    min-height: 20px;
+    font-size: 13.5px;
+    color: var(--muted);
+    text-align: center;
+    margin: 8px 0 0;
+  }
+  .scan-error {
+    margin-top: 10px;
+    padding: 11px 13px;
+    border-radius: 6px;
+    border: 1px solid #E7BEB7;
+    border-left: 3px solid var(--accent);
+    background: var(--danger-bg);
+    color: #8D291A;
+    font-size: 13.5px;
+  }
+
+  /* History list */
+  .hist-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hist-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hist-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 11px;
+  }
+  .hist-top {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .hist-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    object-fit: cover;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--border-strong);
+  }
+  .hist-body { flex: 1; min-width: 0; }
+  .hist-dim {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .hist-carton {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--pine);
+    font-weight: 600;
+    vertical-align: 1px;
+  }
+  .hist-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    word-break: break-word;
+  }
+  .hist-wb-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .hist-wb-input {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  .hist-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .hist-actions .btn-sm { flex: 1; min-width: 78px; padding: 7px 8px; font-size: 12.5px; }
+
+  /* Settings */
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .field:last-child { border-bottom: none; padding-bottom: 2px; }
+  .field-label { font-size: 14px; font-weight: 500; }
+  .field-sub { font-size: 12px; color: var(--muted); }
+  .field input[type="number"], .field select { width: 132px; padding: 8px 10px; font-size: 14px; }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.16s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #FFFEFB;
+    transition: transform 0.16s;
+  }
+  .switch input:checked + .slider { background: var(--pine); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav-inner {
+    max-width: 520px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .nav-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 4px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-btn.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #FFFEFB;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  /* Bottom Sheet Result Drawer */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(27, 26, 23, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 88dvh;
+    overflow-y: auto;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-radius: 14px 14px 0 0;
+    padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(104%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 0 auto 12px;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  .sheet-title {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .q-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+  .q-good { background: var(--pine-bg); color: var(--pine); border-color: #BDD5C8; }
+  .q-fair { background: var(--amber-bg); color: var(--amber); border-color: #E7CCA6; }
+  .q-poor { background: var(--danger-bg); color: var(--accent); border-color: #E7BEB7; }
+  .sheet-dims {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  .sheet-dims.has-h { grid-template-columns: repeat(3, 1fr); }
+  .sdim-lbl {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .sdim-val {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .sdim-val span { font-size: 13px; color: var(--muted); margin-left: 2px; font-weight: 400; }
+  .sheet-carton {
+    margin: 10px 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .sheet-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    background: #23211E;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+    margin: 10px 0;
+  }
+  .sheet-warn {
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: var(--amber-bg);
+    border: 1px solid #E7CCA6;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: #6E3F0F;
+  }
+  .sheet-util-row {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .sheet-util-row .btn-sm { flex: 1; }
+  .sheet-cta-row {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(14px);
+    background: var(--ink);
+    color: #FFFEFB;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition: opacity 0.18s, transform 0.18s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand-kicker"><span class="brand-dot"></span>SCANBOX POCKET</div>
+    <h1 class="brand-title">Đo bưu kiện</h1>
+  </div>
+  <span id="connPill" class="status-pill ok">Đã kết nối</span>
+</header>
+
+<!-- Khối nhập PIN khi máy chủ LAN yêu cầu -->
+<section id="pinbox" class="card pin-card" hidden>
+  <div class="section-kicker">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Xác thực truy cập
+  </div>
+  <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">Nhập mã PIN để sử dụng tính năng đo và đồng bộ lịch sử.</p>
+  <div class="row">
+    <input id="pininput" class="input mono" type="password" inputmode="numeric" placeholder="Mã PIN 4 số...">
+    <button id="pinok" class="btn btn-primary btn-sm" type="button">Xác nhận</button>
+  </div>
+  <p id="pinloi" style="color:var(--accent);font-size:13px;margin:8px 0 0" hidden></p>
+</section>
+
+<!-- ==================== TAB 1: QUÉT ==================== -->
+<main id="view-scan">
+  <section class="card">
+    <div class="section-kicker">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/></svg>
+      Chọn nhanh cách đặt vật chuẩn
+    </div>
+    <div class="preset-grid" id="presetGrid">
+      <button type="button" class="preset-btn active" data-preset="top">
+        <span class="pt">Marker nắp hộp</span>
+        <span class="ps">Khuyên dùng</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="table">
+        <span class="pt">Marker dưới bàn</span>
+        <span class="ps">Có bù chiều cao</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="a4">
+        <span class="pt">Giấy A4 cạnh hộp</span>
+        <span class="ps">21 × 29.7 cm</span>
+      </button>
+    </div>
+    <div id="quickHeightRow" class="quick-h-row" hidden>
+      <label for="quickCao">Chiều cao hộp (cm) để bù phối cảnh</label>
+      <input id="quickCao" class="input" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="0">
+    </div>
+  </section>
+
+  <!-- Thước thủy chuẩn điện tử -->
+  <section class="card level-card" aria-live="polite">
+    <div id="levelDial" class="level-dial">
+      <div class="level-ring"></div>
+      <div id="levelBubble" class="level-bubble"></div>
+    </div>
+    <div class="level-info">
+      <div id="levelTitle" class="level-title">Thước thủy chuẩn cân bằng góc chụp</div>
+      <div id="levelSub" class="level-sub">Giữ máy song song mặt bàn (&lt; 5°) để giảm méo phối cảnh.</div>
+      <div id="levelDeg" class="level-deg">Đang chờ cảm biến nghiêng...</div>
+    </div>
+    <button id="btnEnableSensor" class="btn btn-sm btn-ghost" type="button" hidden>Bật cảm biến</button>
+  </section>
+
+  <!-- Nút thao tác 1 tay -->
+  <div class="capture-stack">
+    <label class="btn btn-primary capture-main file-btn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+      Chụp ảnh đo ngay
+      <input id="inputCam" type="file" accept="image/*" capture="environment">
+    </label>
+    <label class="btn file-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      Chọn ảnh từ thư viện
+      <input id="inputGallery" type="file" accept="image/*">
+    </label>
+  </div>
+
+  <p id="trangthai" class="scan-status" role="status"></p>
+  <div id="scanError" class="scan-error" hidden></div>
+</main>
+
+<!-- ==================== TAB 2: LỊCH SỬ ==================== -->
+<section id="view-history" hidden>
+  <div class="hist-toolbar">
+    <input id="histSearch" class="input" type="search" placeholder="Tìm mã vận đơn, tên ảnh, cỡ thùng...">
+  </div>
+  <div class="hist-toolbar">
+    <a id="xuatexcel" class="btn btn-primary btn-sm" style="flex:1" href="/api/export.xlsx">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      Xuất Excel
+    </a>
+    <button id="tai_lichsu" class="btn btn-sm" style="flex:1" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+      Đồng bộ
+    </button>
+  </div>
+  <ul id="lichsu" class="hist-list"></ul>
+</section>
+
+<!-- ==================== TAB 3: CÀI ĐẶT ==================== -->
+<section id="view-settings" hidden>
+  <div class="card">
+    <div class="section-kicker">Thông số đo lường</div>
+    <div class="field">
+      <div>
+        <div class="field-label">Vật chuẩn</div>
+        <div class="field-sub">Chọn ArUco, giấy A4 hoặc tự động</div>
+      </div>
+      <select id="vatchuan">
+        <option value="auto">Tự động</option>
+        <option value="aruco">ArUco</option>
+        <option value="a4">Giấy A4</option>
+      </select>
+    </div>
+    <div class="field">
+      <div>
+        <div class="field-label">Cạnh marker (cm)</div>
+        <div class="field-sub">Phần ô đen trên bản in ArUco</div>
+      </div>
+      <input id="marker" class="input mono" type="number" inputmode="decimal" min="1" max="50" step="0.1" value="5">
+    </div>
+    <div class="field">
+      <div>
+        <div class="field-label">Chiều cao hộp (cm)</div>
+        <div class="field-sub">Dùng khi vật chuẩn đặt dưới bàn</div>
+      </div>
+      <input id="cao" class="input mono" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="0">
+    </div>
+    <div class="field">
+      <div>
+        <div class="field-label">Âm báo xác nhận (Bíp)</div>
+        <div class="field-sub">Phát tín hiệu nhẹ sau mỗi lần đo đạt</div>
+      </div>
+      <label class="switch">
+        <input id="soundToggle" type="checkbox" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-kicker">Kết nối &amp; bảo mật</div>
+    <div class="field">
+      <div>
+        <div class="field-label">Trạng thái máy chủ</div>
+        <div id="settingsConnSub" class="field-sub">Đang kiểm tra kết nối...</div>
+      </div>
+      <button id="btnCheckConn" class="btn btn-sm btn-ghost" type="button">Kiểm tra</button>
+    </div>
+    <div class="field" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="field-label">Đổi / nhập mã PIN truy cập</div>
+      <div class="row">
+        <input id="settingsPinInput" class="input mono" type="password" inputmode="numeric" placeholder="Nhập mã PIN mới...">
+        <button id="settingsPinSave" class="btn btn-primary btn-sm" type="button">Lưu PIN</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BOTTOM SHEET KẾT QUẢ ==================== -->
+<div id="sheetBackdrop" class="sheet-backdrop"></div>
+<aside id="resultSheet" class="sheet" aria-modal="true" role="dialog" aria-label="Kết quả đo bưu kiện">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title">Phiếu đo bưu kiện</div>
+    <span id="sheetQuality" class="q-badge q-good">Góc chụp: Tốt</span>
+  </div>
+
+  <div id="sheetDims" class="sheet-dims">
+    <div><div class="sdim-lbl">Chiều dài</div><div class="sdim-val"><span id="sDai" style="font-size:inherit;color:inherit;margin:0;font-weight:600">0.0</span><span>cm</span></div></div>
+    <div><div class="sdim-lbl">Chiều rộng</div><div class="sdim-val"><span id="sRong" style="font-size:inherit;color:inherit;margin:0;font-weight:600">0.0</span><span>cm</span></div></div>
+    <div id="sCaoWrap" hidden><div class="sdim-lbl">Chiều cao</div><div class="sdim-val"><span id="sCao" style="font-size:inherit;color:inherit;margin:0;font-weight:600">0.0</span><span>cm</span></div></div>
+  </div>
+
+  <div id="sheetCarton" class="sheet-carton" hidden>
+    <span style="color:var(--muted);font-size:12px">Thùng gợi ý</span>
+    <strong id="sheetCartonTxt" class="mono" style="color:var(--pine)"></strong>
+  </div>
+
+  <div id="sheetMeta" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:6px 0"></div>
+
+  <div class="row" style="margin:8px 0">
+    <input id="sheetWaybill" class="input mono" type="text" placeholder="Mã vận đơn (nhập hoặc sửa nhanh)...">
+    <button id="btnSaveWaybill" class="btn btn-sm btn-ghost" type="button">Lưu mã</button>
+  </div>
+
+  <img id="sheetImg" class="sheet-img" alt="Ảnh khung đo bưu kiện" hidden>
+  <div id="sheetWarn" class="sheet-warn" hidden></div>
+
+  <div class="sheet-util-row">
+    <button id="btnCopyDim" class="btn btn-sm" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      Sao chép
+    </button>
+    <a id="btnPrintA6" class="btn btn-sm" target="_blank" rel="noopener" href="#">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></svg>
+      In nhãn A6
+    </a>
+  </div>
+
+  <div class="sheet-cta-row">
+    <button id="btnNextShot" class="btn btn-primary" type="button">Chụp kiện tiếp theo</button>
+    <button id="btnRedo" class="btn" type="button">Đo lại</button>
+  </div>
+</aside>
+
+<!-- ==================== BOTTOM NAVIGATION ==================== -->
+<nav class="bottom-nav" aria-label="Điều hướng chính">
+  <div class="bottom-nav-inner">
+    <button type="button" class="nav-btn active" data-tab="scan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+      <span>Quét</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/></svg>
+      <span>Lịch sử</span>
+      <span id="demBadge" class="nav-badge">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </div>
+</nav>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let anhCuoi = null;
+let lastRecordId = null;
+let lastResult = null;
+let allRecords = [];
+
+// Đọc token từ URL (?token=...) nếu quét QR
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.has("token")) {
+  try { localStorage.setItem("scanbox_token", urlParams.get("token")); } catch {}
+  urlParams.delete("token");
+  const cleanUrl = location.pathname + (urlParams.toString() ? "?" + urlParams.toString() : "");
+  history.replaceState({}, "", cleanUrl);
+}
+
+const getToken = () => { try { return localStorage.getItem("scanbox_token") || ""; } catch { return ""; } };
+const setToken = t => { try { localStorage.setItem("scanbox_token", t); } catch {} };
+const authHeaders = (extra = {}) => {
+  const t = getToken();
+  return t ? { ...extra, "X-Auth-Token": t } : { ...extra };
+};
+const tokenQuery = () => { const t = getToken(); return t ? ("?token=" + encodeURIComponent(t)) : ""; };
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function playBeep() {
+  if (!$("soundToggle").checked) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const tone = (freq, start, dur) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.08, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.01);
+    };
+    tone(880, now, 0.08);
+    tone(1174.66, now + 0.085, 0.11);
+    setTimeout(() => { try { ctx.close(); } catch {} }, 400);
+  } catch {}
+}
+
+async function copyText(txt) {
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+  }
+  showToast("Đã sao chép: " + txt);
+}
+
+function fmtDimStr(l, w, h) {
+  const f = v => Number(v).toFixed(1);
+  return (h && Number(h) > 0) ? `${f(l)} × ${f(w)} × ${f(h)} cm` : `${f(l)} × ${f(w)} cm`;
+}
+
+// ==================== BOTTOM NAV ====================
+function switchTab(name) {
+  for (const t of ["scan", "history", "settings"]) {
+    $("view-" + t).hidden = (t !== name);
+  }
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  if (name === "history") taiLichSu();
+}
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+});
+
+// ==================== 3 PRESET + SETTINGS SYNC ====================
+function applyPreset(p, persist = true) {
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === p));
+  if (p === "top") {
+    $("vatchuan").value = "aruco";
+    $("cao").value = "0";
+    $("quickCao").value = "0";
+    $("quickHeightRow").hidden = true;
+  } else if (p === "table") {
+    $("vatchuan").value = "aruco";
+    $("quickHeightRow").hidden = false;
+    $("quickCao").value = $("cao").value || "0";
+  } else {
+    $("vatchuan").value = "a4";
+    $("quickHeightRow").hidden = false;
+    $("quickCao").value = $("cao").value || "0";
+  }
+  if (persist) {
+    try {
+      localStorage.setItem("sb_preset", p);
+      localStorage.setItem("vatchuan", $("vatchuan").value);
+      localStorage.setItem("cao", $("cao").value);
+    } catch {}
+  }
+}
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.onclick = () => applyPreset(btn.dataset.preset, true);
+});
+$("quickCao").oninput = () => {
+  $("cao").value = $("quickCao").value;
+  try { localStorage.setItem("cao", $("cao").value); } catch {}
+};
+
+for (const id of ["vatchuan", "marker", "cao"]) {
+  try { const v = localStorage.getItem(id); if (v !== null) $(id).value = v; } catch {}
+  $(id).onchange = () => {
+    try { localStorage.setItem(id, $(id).value); } catch {}
+    if (id === "cao") $("quickCao").value = $("cao").value;
+  };
+}
+try {
+  const snd = localStorage.getItem("sb_sound");
+  if (snd !== null) $("soundToggle").checked = (snd === "1");
+} catch {}
+$("soundToggle").onchange = () => {
+  try { localStorage.setItem("sb_sound", $("soundToggle").checked ? "1" : "0"); } catch {}
+};
+
+try {
+  const savedPreset = localStorage.getItem("sb_preset") || "top";
+  applyPreset(savedPreset, false);
+} catch {}
+
+// ==================== ELECTRONIC SPIRIT LEVEL ====================
+let sensorActive = false;
+function handleOrientation(ev) {
+  if (ev.beta === null || ev.gamma === null) return;
+  sensorActive = true;
+  $("btnEnableSensor").hidden = true;
+  // Khi giữ điện thoại úp xuống song song bàn, beta gần 0 (hoặc +-180), gamma gần 0
+  let pitch = ev.beta;
+  if (Math.abs(pitch) > 90) pitch = pitch > 0 ? 180 - pitch : -180 - pitch;
+  const roll = ev.gamma;
+  const aligned = Math.abs(pitch) < 5 && Math.abs(roll) < 5;
+
+  const maxShift = 18;
+  const dx = Math.max(-maxShift, Math.min(maxShift, (roll / 25) * maxShift));
+  const dy = Math.max(-maxShift, Math.min(maxShift, (pitch / 25) * maxShift));
+  $("levelBubble").style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+  $("levelDial").classList.toggle("aligned", aligned);
+  $("levelTitle").textContent = aligned ? "Thẳng góc (< 5°) — Sẵn sàng chụp" : "Hơi nghiêng — Chỉnh máy phẳng hơn";
+  $("levelSub").textContent = aligned ? "Mặt máy song song mặt bàn, độ chính xác tối ưu." : "Đưa chấm tròn vào vòng tâm để giảm sai số phối cảnh.";
+  $("levelDeg").textContent = `Nghiêng dọc ${pitch.toFixed(1)}° · Ngang ${roll.toFixed(1)}°`;
+}
+
+function initSpiritLevel() {
+  if (typeof DeviceOrientationEvent === "undefined") {
+    $("levelDeg").textContent = "Trình duyệt này không hỗ trợ cảm biến góc — hãy canh thẳng bằng mắt.";
+    return;
+  }
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    $("btnEnableSensor").hidden = false;
+    $("levelDeg").textContent = "Chạm 'Bật cảm biến' để dùng thước thủy chuẩn trên iOS.";
+    $("btnEnableSensor").onclick = async () => {
+      try {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm === "granted") {
+          window.addEventListener("deviceorientation", handleOrientation, true);
+          $("btnEnableSensor").hidden = true;
+        } else {
+          $("levelDeg").textContent = "Chưa cấp quyền cảm biến — giữ máy song song mặt bàn khi chụp.";
+        }
+      } catch {
+        $("levelDeg").textContent = "Cảm biến góc cần kết nối HTTPS trên iOS; vẫn đo bình thường.";
+      }
+    };
+  } else {
+    window.addEventListener("deviceorientation", handleOrientation, true);
+    setTimeout(() => {
+      if (!sensorActive) {
+        $("levelDeg").textContent = "Cảm biến nghiêng chưa kích hoạt (HTTP/PC) — giữ máy thẳng khi chụp.";
+      }
+    }, 1400);
+  }
+}
+initSpiritLevel();
+
+// ==================== AUTH & CONNECTION ====================
+function updateExportHref() {
+  $("xuatexcel").href = "/api/export.xlsx" + tokenQuery();
+}
+
+async function kiemTraPin() {
+  try {
+    const r = await (await fetch("/api/auth-status", { headers: authHeaders() })).json();
+    const ok = !r.required || r.authenticated;
+    $("pinbox").hidden = ok;
+    const pill = $("connPill");
+    if (ok) {
+      pill.textContent = r.required ? "Đã xác thực PIN" : "Đã kết nối";
+      pill.className = "status-pill ok";
+      $("settingsConnSub").textContent = r.required ? "Kết nối ổn định · Có bảo vệ mã PIN" : "Kết nối ổn định · Không yêu cầu PIN";
+    } else {
+      pill.textContent = "Cần mã PIN";
+      pill.className = "status-pill lock";
+      $("settingsConnSub").textContent = "Chờ nhập mã PIN để đồng bộ lịch sử.";
+    }
+    return ok;
+  } catch {
+    $("connPill").textContent = "Mất kết nối";
+    $("connPill").className = "status-pill lock";
+    $("settingsConnSub").textContent = "Không liên hệ được máy chủ đo.";
+    return false;
+  }
+}
+
+async function xacNhanPin(val) {
+  setToken(val.trim());
+  updateExportHref();
+  const ok = await kiemTraPin();
+  if (ok) {
+    $("pinloi").hidden = true;
+    showToast("Đã xác thực mã PIN thành công.");
+    await taiLichSu();
+  } else {
+    $("pinloi").textContent = "Mã PIN chưa đúng, vui lòng kiểm tra lại.";
+    $("pinloi").hidden = false;
+  }
+}
+$("pinok").onclick = () => xacNhanPin($("pininput").value);
+$("pininput").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); xacNhanPin($("pininput").value); } };
+$("settingsPinSave").onclick = () => xacNhanPin($("settingsPinInput").value);
+$("btnCheckConn").onclick = () => kiemTraPin().then(ok => showToast(ok ? "Kết nối ổn định." : "Kiểm tra kết nối mạng hoặc mã PIN."));
+
+// ==================== BOTTOM SHEET ====================
+function openSheet() {
+  $("sheetBackdrop").classList.add("open");
+  $("resultSheet").classList.add("open");
+}
+function closeSheet() {
+  $("sheetBackdrop").classList.remove("open");
+  $("resultSheet").classList.remove("open");
+}
+$("sheetBackdrop").onclick = closeSheet;
+
+$("btnNextShot").onclick = () => {
+  closeSheet();
+  setTimeout(() => $("inputCam").click(), 120);
+};
+$("btnRedo").onclick = () => {
+  if (anhCuoi) doAnh(true);
+};
+$("btnCopyDim").onclick = () => {
+  if (lastResult && lastResult.ok) {
+    copyText(fmtDimStr(lastResult.dai, lastResult.rong, lastResult.cao));
+  }
+};
+$("btnSaveWaybill").onclick = async () => {
+  if (!lastRecordId) {
+    showToast("Chưa có bản ghi để cập nhật mã đơn.");
+    return;
+  }
+  const wb = $("sheetWaybill").value.trim();
+  try {
+    const resp = await fetch("/api/history/" + lastRecordId, {
+      method: "PATCH",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ ma_van_don: wb }),
+    });
+    if (resp.ok) {
+      showToast("Đã lưu mã vận đơn.");
+      taiLichSu();
+    } else {
+      showToast("Không lưu được mã vận đơn.");
+    }
+  } catch {
+    showToast("Lỗi kết nối khi lưu mã đơn.");
+  }
+};
+
+// ==================== MEASURE FLOW ====================
+for (const inp of [$("inputCam"), $("inputGallery")]) {
+  inp.onchange = () => {
+    if (inp.files && inp.files[0]) {
+      anhCuoi = inp.files[0];
+      lastRecordId = null;
+      doAnh(false);
+    }
+    inp.value = "";
+  };
+}
+
+let isMeasuring = false;
+async function doAnh(isRedo) {
+  if (isMeasuring) return;
+  isMeasuring = true;
+  document.body.classList.add("busy");
+  $("scanError").hidden = true;
+  $("trangthai").textContent = "Đang đo kích thước và kiểm tra mã vận đơn...";
+  let r;
+  try {
+    if (anhCuoi.size > 30 * 1024 * 1024) {
+      r = { ok: false, loi: "Ảnh lớn hơn 30 MB, hãy chọn ảnh nhỏ hơn." };
+    } else {
+      try {
+        const q = new URLSearchParams({
+          ref: $("vatchuan").value || "auto",
+          marker: $("marker").value || 5,
+          cao: $("cao").value || 0,
+          ten: anhCuoi.name || "",
+        });
+        if (isRedo && lastRecordId) q.set("update_id", String(lastRecordId));
+        const resp = await fetch("/do?" + q, {
+          method: "POST",
+          headers: authHeaders(),
+          body: anhCuoi,
+        });
+        r = await resp.json();
+        if (resp.status === 401) $("pinbox").hidden = false;
+      } catch {
+        r = { ok: false, loi: "Không kết nối được máy chủ đo. Hãy thử lại sau vài giây." };
+      }
+    }
+  } finally {
+    isMeasuring = false;
+  }
+  $("trangthai").textContent = "";
+  document.body.classList.remove("busy");
+
+  if (!r.ok) {
+    $("scanError").textContent = r.loi || "Không đo được ảnh này. Hãy chụp rõ 4 góc hộp và vật chuẩn.";
+    $("scanError").hidden = false;
+    closeSheet();
+    return;
+  }
+
+  lastResult = r;
+  if (r.record_id) lastRecordId = r.record_id;
+  playBeep();
+
+  $("sDai").textContent = Number(r.dai).toFixed(1);
+  $("sRong").textContent = Number(r.rong).toFixed(1);
+  const hasH = r.cao && Number(r.cao) > 0;
+  $("sCaoWrap").hidden = !hasH;
+  $("sheetDims").classList.toggle("has-h", Boolean(hasH));
+  if (hasH) $("sCao").textContent = Number(r.cao).toFixed(1);
+
+  const qBadge = $("sheetQuality");
+  const grade = r.quality_grade || "Khá";
+  qBadge.textContent = `Góc chụp: ${grade}` + (r.quality_score != null ? ` (${r.quality_score})` : "");
+  qBadge.className = "q-badge " + (grade === "Tốt" ? "q-good" : (grade === "Khá" ? "q-fair" : "q-poor"));
+
+  if (r.carton_label) {
+    $("sheetCartonTxt").textContent = r.carton_label;
+    $("sheetCarton").hidden = false;
+  } else {
+    $("sheetCarton").hidden = true;
+  }
+
+  const metaParts = [r.vat_chuan, r.phuong_phap];
+  if (r.saved) metaParts.push("Đã lưu vào sổ");
+  else if (r.duplicate) metaParts.push("Ảnh đã tồn tại");
+  $("sheetMeta").textContent = metaParts.filter(Boolean).join(" · ");
+
+  $("sheetWaybill").value = r.ma_van_don || "";
+  if (r.anh) {
+    $("sheetImg").src = r.anh;
+    $("sheetImg").hidden = false;
+  } else {
+    $("sheetImg").hidden = true;
+  }
+
+  const warns = r.canh_bao || [];
+  if (warns.length) {
+    $("sheetWarn").textContent = warns.join(" · ");
+    $("sheetWarn").hidden = false;
+  } else {
+    $("sheetWarn").hidden = true;
+  }
+
+  if (lastRecordId) {
+    $("btnPrintA6").href = `/api/label/${lastRecordId}` + tokenQuery();
+    $("btnPrintA6").hidden = false;
+  } else {
+    $("btnPrintA6").hidden = true;
+  }
+
+  openSheet();
+  taiLichSu();
+}
+
+// ==================== HISTORY TAB ====================
+function renderHistory() {
+  const q = ($("histSearch").value || "").trim().toLowerCase();
+  const ul = $("lichsu");
+  ul.replaceChildren();
+  const filtered = allRecords.filter(rec => {
+    if (!q) return true;
+    const hay = `${rec.ma_van_don || ""} ${rec.ten_anh || ""} ${rec.carton_size || ""} ${rec.nguon || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.style.cssText = "text-align:center;color:var(--muted);font-size:13.5px";
+    li.textContent = allRecords.length ? "Không tìm thấy phiếu đo phù hợp." : "Chưa có kiện hàng nào được lưu.";
+    ul.appendChild(li);
+    return;
+  }
+
+  for (const rec of filtered) {
+    const li = document.createElement("li");
+    li.className = "hist-item";
+
+    const top = document.createElement("div");
+    top.className = "hist-top";
+
+    let thumbEl;
+    if (rec.has_thumb) {
+      thumbEl = document.createElement("img");
+      thumbEl.className = "hist-thumb";
+      thumbEl.alt = rec.ten_anh || "Thumbnail";
+      thumbEl.src = `/api/thumb/${rec.id}` + tokenQuery();
+      thumbEl.loading = "lazy";
+    } else {
+      thumbEl = document.createElement("div");
+      thumbEl.className = "hist-thumb";
+      thumbEl.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>';
+    }
+
+    const body = document.createElement("div");
+    body.className = "hist-body";
+
+    const dimLine = document.createElement("div");
+    const dimSpan = document.createElement("span");
+    dimSpan.className = "hist-dim";
+    const okDim = rec.dai_cm != null && rec.rong_cm != null;
+    dimSpan.textContent = okDim ? fmtDimStr(rec.dai_cm, rec.rong_cm, rec.cao_cm) : "Lỗi đo";
+    dimLine.appendChild(dimSpan);
+    if (rec.carton_size) {
+      const cs = document.createElement("span");
+      cs.className = "hist-carton";
+      cs.textContent = rec.carton_size;
+      dimLine.appendChild(cs);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "hist-meta";
+    meta.textContent = [rec.ten_anh, rec.nguon, rec.vat_chuan, rec.thoi_gian].filter(Boolean).join(" · ");
+
+    body.append(dimLine, meta);
+    top.append(thumbEl, body);
+
+    // Sửa nhanh mã vận đơn ngay trên thẻ
+    const wbRow = document.createElement("div");
+    wbRow.className = "hist-wb-row";
+    const wbInp = document.createElement("input");
+    wbInp.className = "hist-wb-input";
+    wbInp.placeholder = "Thêm mã vận đơn...";
+    wbInp.value = rec.ma_van_don || "";
+    const wbBtn = document.createElement("button");
+    wbBtn.type = "button";
+    wbBtn.className = "btn btn-sm btn-ghost";
+    wbBtn.textContent = "Lưu mã";
+    wbBtn.onclick = async () => {
+      const resp = await fetch("/api/history/" + rec.id, {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ ma_van_don: wbInp.value.trim() }),
+      });
+      if (resp.ok) {
+        rec.ma_van_don = wbInp.value.trim();
+        showToast("Đã cập nhật mã vận đơn.");
+      }
+    };
+    wbRow.append(wbInp, wbBtn);
+
+    // Hành động nhanh
+    const actions = document.createElement("div");
+    actions.className = "hist-actions";
+
+    if (okDim) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-sm";
+      copyBtn.textContent = "Sao chép";
+      copyBtn.onclick = () => copyText(fmtDimStr(rec.dai_cm, rec.rong_cm, rec.cao_cm));
+      actions.appendChild(copyBtn);
+
+      const printA = document.createElement("a");
+      printA.className = "btn btn-sm";
+      printA.href = `/api/label/${rec.id}` + tokenQuery();
+      printA.target = "_blank";
+      printA.rel = "noopener";
+      printA.textContent = "In nhãn A6";
+      actions.appendChild(printA);
+    }
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn btn-sm btn-danger";
+    delBtn.textContent = "Xoá";
+    delBtn.onclick = async () => {
+      const d = await fetch("/api/history/" + rec.id, { method: "DELETE", headers: authHeaders() });
+      if (d.ok) {
+        if (lastRecordId === rec.id) lastRecordId = null;
+        showToast("Đã xoá phiếu đo.");
+        taiLichSu();
+      }
+    };
+    actions.appendChild(delBtn);
+
+    li.append(top, wbRow, actions);
+    ul.appendChild(li);
+  }
+}
+
+$("histSearch").oninput = renderHistory;
+$("tai_lichsu").onclick = () => taiLichSu().then(() => showToast("Đã đồng bộ lịch sử."));
+$("xuatexcel").onclick = e => {
+  if (!$("pinbox").hidden) {
+    e.preventDefault();
+    $("pininput").focus();
+  }
+};
+
+async function taiLichSu() {
+  try {
+    const resp = await fetch("/api/history", { headers: authHeaders() });
+    if (resp.status === 401) { $("pinbox").hidden = false; return; }
+    const data = await resp.json();
+    allRecords = data.records || [];
+    $("demBadge").textContent = String(allRecords.length);
+    renderHistory();
+  } catch {}
+}
+
+updateExportHref();
+kiemTraPin().then(ok => { if (ok) taiLichSu(); });
+</script>
+</body>
+</html>
